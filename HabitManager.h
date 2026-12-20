@@ -1,5 +1,5 @@
 #pragma once
-#include "Weekly:Daily.h"
+#include "DailyWeekly.h"
 #include "HabitList.h"
 #include "HabitCompletion.h"
 

@@ -1,4 +1,4 @@
-#include "Weekly:Daily.h"
+#include "DailyWeekly.h"
 #include <iostream>
 #include <ctime>
 using namespace std;
