@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HabitFlow — Smart Habit Tracker</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Fonts load without blocking the page; system fonts are used if they cannot load -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">H</span><span>HabitFlow</span></div>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav active" data-view="dashboard">▦ <span>Dashboard</span></button>
+      <button class="nav" data-view="habits">✓ <span>My habits</span></button>
+      <button class="nav" data-view="priority">⚑ <span>Priority board</span></button>
+      <button class="nav" data-view="queue">☷ <span>Daily queue</span></button>
+      <div class="sidebar-bottom">
+        <div class="side-label">ACCOUNT</div>
+        <div class="user-chip" id="userChip" title="Click to change your name" tabindex="0"><div class="avatar" id="avatar">A</div><div><b id="sideUser">Guest</b><small>Personal workspace</small></div></div>
+        <button class="nav" id="saveBtn">↧ <span>Save data</span></button>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="banner hidden" id="banner" role="alert"><span id="bannerText"></span><button class="secondary small" id="retryBtn">Retry</button></div>
+      <header class="topbar">
+        <div><div class="eyebrow" id="dateText">YOUR ROUTINE</div><h1 id="pageTitle">Good to see you.</h1></div>
+        <div class="top-actions"><button class="icon-btn" id="undoBtn" title="Undo last completion">↶</button><button class="icon-btn" id="redoBtn" title="Redo last completion">↷</button><button class="primary" id="addBtn">＋ Add habit</button></div>
+      </header>
+      <section class="hero">
+        <div><div class="eyebrow light">SMALL STEPS, BIG CHANGES</div><h2>Make every day<br>count.</h2><p>Build consistency, one habit at a time.</p></div>
+        <div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-star">✦</div><div class="hero-number" id="heroCount">0</div><span>habits in your routine</span></div>
+      </section>
+      <section class="stats-grid">
+        <article class="stat-card"><div class="stat-icon purple">▦</div><span>Total habits</span><strong id="totalStat">0</strong><small>In your routine</small></article>
+        <article class="stat-card"><div class="stat-icon green">✓</div><span>Daily habits</span><strong id="dailyStat">0</strong><small>Daily routines</small></article>
+        <article class="stat-card"><div class="stat-icon orange">◷</div><span>Weekly habits</span><strong id="weeklyStat">0</strong><small>Weekly routines</small></article>
+        <article class="stat-card"><div class="stat-icon blue">♧</div><span>Total streaks</span><strong id="streakStat">0</strong><small>Completions in streaks</small></article>
+      </section>
+      <section class="section-head" id="habitsHead"><div><div class="eyebrow">STAY ON TRACK</div><h2 id="sectionTitle">Your habits</h2></div><button class="text-btn" id="viewAll">View all →</button></section>
+      <section id="habitGrid" class="habit-grid"></section>
+      <section id="prioritySection" class="extra-section hidden"><div class="section-head"><div><div class="eyebrow">FOCUS YOUR ENERGY</div><h2>Priority habits</h2></div></div><div id="priorityGrid" class="priority-grid"></div></section>
+      <section id="queueSection" class="extra-section hidden"><div class="section-head"><div><div class="eyebrow">ONE TASK AT A TIME</div><h2>Daily task queue</h2></div><button class="primary small" id="createQueue">Create queue</button></div><div class="queue-card"><div class="queue-icon">☷</div><div class="queue-copy"><b id="queueMessage">Your queue is ready when you are.</b><small>Tasks are processed in the order they were added.</small></div><button class="secondary" id="nextQueue">Process next task</button></div></section>
+      <footer>HabitFlow <span>·</span> Your data is stored by your local C++ application.</footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="habitModal">
+    <div class="modal">
+      <button class="close" id="closeModal">×</button>
+      <div class="eyebrow">BUILD YOUR ROUTINE</div><h2 id="modalTitle">Add a habit</h2>
+      <form id="habitForm">
+        <label>Habit name<input id="habitName" required maxlength="80" placeholder="e.g. Read 20 pages"></label>
+        <label>Category<input id="habitCategory" required maxlength="50" placeholder="e.g. Learning"></label>
+        <div class="form-row"><label>Habit type<select id="habitType"><option value="1">Daily</option><option value="2">Weekly</option></select></label><label>Goal<input id="habitGoal" type="number" min="1" max="100000" value="5" required></label></div>
+        <label>Priority<select id="habitPriority"><option value="1">High</option><option value="2" selected>Medium</option><option value="3">Low</option></select></label>
+        <p class="form-error" id="formError"></p><button class="primary submit" type="submit" id="submitHabit">Save habit</button>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

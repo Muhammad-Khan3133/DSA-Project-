@@ -1,0 +1,34 @@
+SMART HABIT TRACKER — WEB FRONTEND + EXISTING C++ DSA BACKEND
+
+WHAT THIS DOES
+- Keeps your existing C++ classes and DSA structures as the data/logic backend.
+- Adds a local Node.js web server that serves the website and sends commands to a long-running C++ backend process.
+- The C++ backend owns the habit list, completion logic, undo/redo stacks, file saving, and daily circular queue. The web page includes Undo and Redo controls.
+- Data is saved in habits.txt and user.txt in this project folder.
+
+REQUIREMENTS (Windows)
+1. Install Node.js (LTS): https://nodejs.org/
+2. Install a C++ compiler that provides g++ (for example, MinGW-w64 / MSYS2).
+3. Make sure both `node` and `g++` work in a new VS Code terminal:
+   node --version
+   g++ --version
+
+RUN
+1. Extract the complete ZIP to a normal folder, for example Desktop\SmartHabitTracker_DSA_Simple.
+2. Open that extracted folder in VS Code.
+3. Open Terminal > New Terminal.
+4. Run: node server.js
+5. Wait for: Smart Habit Tracker is running at http://localhost:3000
+6. Open your browser at: http://localhost:3000
+7. Keep the terminal/server running while using the website. Press Ctrl+C in that terminal to stop it.
+
+IMPORTANT
+- Do not open index.html directly. Use http://localhost:3000 so the website can talk to the C++ backend.
+- Do not run the old habit_tracker.exe at the same time. The web server compiles and runs WebBackend.cpp itself.
+- The backend uses the existing C++ implementation files. It does not replace the linked list, stacks, or queue with JavaScript storage.
+- The daily queue is in memory and is cleared when the server stops, matching the original project's temporary-queue design.
+- Existing habits.txt and user.txt are preserved when present in the project folder.
+- Undo/Redo history is in memory and is cleared when the server stops, as in the original project.
+
+BUILD CHECK
+The Node server compiles WebBackend.cpp and the existing C++ sources automatically when needed. If compilation fails, check that g++ is installed and that the terminal is opened in the extracted project folder.
