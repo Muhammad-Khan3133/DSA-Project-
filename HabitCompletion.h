@@ -174,6 +174,14 @@ public:
             low.InsertQueue(name);
     }
 
+    bool removeNext(string& name)
+    {
+        if (high.removeQueue(name)) return true;
+        if (medium.removeQueue(name)) return true;
+        if (low.removeQueue(name)) return true;
+        return false;
+    }
+
     void display()
     {
         cout << endl << "HIGH PRIORITY:" << endl;

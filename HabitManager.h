@@ -25,4 +25,14 @@ public:
     void showPriorityHabits();
     void showStreak();
     HabitList& getHabits();
+
+    // Functions used by the HTML frontend
+    bool webAddHabit(string name, string category, int type, int goal, int priority);
+    bool webEditHabit(int id, string name, string category, int type, int goal, int priority);
+    bool webDeleteHabit(int id);
+    string webCompleteHabit(int id);
+    string webUndo();
+    string webRedo();
+    void webMakeQueue();
+    string webNextQueue();
 };

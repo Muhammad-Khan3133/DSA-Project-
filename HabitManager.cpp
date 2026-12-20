@@ -1,6 +1,35 @@
+
 #include <iostream>
+#include <sstream>
+#include <string>
 #include "HabitManager.h"
+
 using namespace std;
+
+// Simple function to check integer input
+int getInput(int min, int max)
+{
+    string input;
+    int number;
+    char extra;
+
+    while (true)
+    {
+        getline(cin, input);
+
+        stringstream ss(input);
+
+        if (ss >> number && !(ss >> extra))
+        {
+            if (number >= min && number <= max)
+            {
+                return number;
+            }
+        }
+
+        cout << "Invalid Input. Please enter again: ";
+    }
+}
 
 void HabitManager::addHabit()
 {
@@ -8,43 +37,29 @@ void HabitManager::addHabit()
     int type, goal, priority;
 
     cout << endl << "========== ADD HABIT ==========" << endl;
+
     cout << "Enter Habit Name: ";
-    cin >> name;
+    getline(cin, name);
+
     cout << "Enter Category: ";
-    cin >> category;
+    getline(cin, category);
 
     cout << "1. Daily Habit" << endl;
     cout << "2. Weekly Habit" << endl;
-    cout << "Select Type: ";
-    cin >> type;
 
-    if (type != 1 && type != 2)
-    {
-        cout << "Invalid Type." << endl;
-        return;
-    }
+    cout << "Select Type: ";
+    type = getInput(1, 2);
 
     cout << "Enter Goal: ";
-    cin >> goal;
-
-    if (goal <= 0)
-    {
-        cout << "Invalid Goal." << endl;
-        return;
-    }
+    goal = getInput(1, 100000);
 
     cout << "Priority:" << endl;
     cout << "1. High" << endl;
     cout << "2. Medium" << endl;
     cout << "3. Low" << endl;
-    cout << "Select Priority: ";
-    cin >> priority;
 
-    if (priority < 1 || priority > 3)
-    {
-        cout << "Invalid Priority. Medium priority selected." << endl;
-        priority = 2;
-    }
+    cout << "Select Priority: ";
+    priority = getInput(1, 3);
 
     Habit* habit;
 
@@ -76,20 +91,16 @@ void HabitManager::viewHabits()
 void HabitManager::completeHabit()
 {
     int choice;
+
     viewHabits();
 
     if (habits.getCount() == 0)
         return;
 
     cout << "Select Habit Number: ";
-    cin >> choice;
+    choice = getInput(1, habits.getCount());
 
     Habit* habit = habits.getAt(choice);
-    if (habit == NULL)
-    {
-        cout << "Invalid Habit Number." << endl;
-        return;
-    }
 
     Action oldAction;
     oldAction.name = habit->getName();
@@ -104,6 +115,7 @@ void HabitManager::completeHabit()
         oldAction.newStreak = habit->getStreak();
         oldAction.newLongest = habit->getLongestStreak();
         oldAction.newTime = habit->getLastCompleted();
+
         undoStack.push(oldAction);
         redoStack.clear();
     }
@@ -112,18 +124,20 @@ void HabitManager::completeHabit()
 void HabitManager::deleteHabit()
 {
     int choice;
+
     viewHabits();
 
     if (habits.getCount() == 0)
         return;
 
     cout << "Enter Habit Number To Delete: ";
-    cin >> choice;
+    choice = getInput(1, habits.getCount());
 
     if (habits.DeleteAt(choice))
     {
         undoStack.clear();
         redoStack.clear();
+
         cout << "Habit Deleted Successfully." << endl;
     }
     else
@@ -138,38 +152,29 @@ void HabitManager::editHabit()
     string newName, newCategory;
 
     viewHabits();
+
     if (habits.getCount() == 0)
         return;
 
     cout << "Enter Habit Number To Edit: ";
-    cin >> choice;
+    choice = getInput(1, habits.getCount());
 
     Habit* oldHabit = habits.getAt(choice);
-    if (oldHabit == NULL)
-    {
-        cout << "Invalid Habit Number." << endl;
-        return;
-    }
 
     cout << "Enter New Habit Name: ";
-    cin >> newName;
-    cout << "Enter New Category: ";
-    cin >> newCategory;
-    cout << "Enter New Goal: ";
-    cin >> goal;
+    getline(cin, newName);
 
-    if (goal <= 0)
-    {
-        cout << "Invalid Goal." << endl;
-        return;
-    }
+    cout << "Enter New Category: ";
+    getline(cin, newCategory);
+
+    cout << "Enter New Goal: ";
+    goal = getInput(1, 100000);
 
     cout << "Enter Priority (1 High, 2 Medium, 3 Low): ";
-    cin >> priority;
-    if (priority < 1 || priority > 3)
-        priority = 2;
+    priority = getInput(1, 3);
 
     Habit* newHabit;
+
     if (oldHabit->getType() == "Daily")
         newHabit = new DailyHabit(newName, newCategory, goal);
     else
@@ -181,6 +186,7 @@ void HabitManager::editHabit()
     newHabit->setLastCompleted(oldHabit->getLastCompleted());
 
     habits.ReplaceAt(choice, newHabit);
+
     undoStack.clear();
     redoStack.clear();
 
@@ -195,6 +201,7 @@ void HabitManager::showStatistics()
     for (int i = 1; i <= habits.getCount(); i++)
     {
         Habit* habit = habits.getAt(i);
+
         if (habit->getType() == "Daily")
             dailyCount++;
         else
@@ -211,6 +218,7 @@ void HabitManager::showStatistics()
 void HabitManager::undoAction()
 {
     Action action;
+
     if (!undoStack.pop(action))
     {
         cout << "Nothing to undo." << endl;
@@ -220,12 +228,15 @@ void HabitManager::undoAction()
     for (int i = 1; i <= habits.getCount(); i++)
     {
         Habit* habit = habits.getAt(i);
+
         if (habit->getName() == action.name)
         {
             habit->setStreak(action.oldStreak);
             habit->setLongestStreak(action.oldLongest);
             habit->setLastCompleted(action.oldTime);
+
             redoStack.push(action);
+
             cout << "Last completion undone." << endl;
             return;
         }
@@ -237,6 +248,7 @@ void HabitManager::undoAction()
 void HabitManager::redoAction()
 {
     Action action;
+
     if (!redoStack.pop(action))
     {
         cout << "Nothing to redo." << endl;
@@ -246,12 +258,15 @@ void HabitManager::redoAction()
     for (int i = 1; i <= habits.getCount(); i++)
     {
         Habit* habit = habits.getAt(i);
+
         if (habit->getName() == action.name)
         {
             habit->setStreak(action.newStreak);
             habit->setLongestStreak(action.newLongest);
             habit->setLastCompleted(action.newTime);
+
             undoStack.push(action);
+
             cout << "Last completion redone." << endl;
             return;
         }
@@ -276,7 +291,9 @@ void HabitManager::makeDailyQueue()
 void HabitManager::viewDailyQueue()
 {
     cout << endl << "========== DAILY TASK QUEUE ==========" << endl;
+
     dailyQueue.display();
+
     string nextTask;
 
     if (dailyQueue.removeQueue(nextTask))
@@ -290,6 +307,7 @@ void HabitManager::showPriorityHabits()
     for (int i = 1; i <= habits.getCount(); i++)
     {
         Habit* habit = habits.getAt(i);
+
         priorityQueue.insertQueue(habit->getName(), habit->getPriority());
     }
 
@@ -299,25 +317,156 @@ void HabitManager::showPriorityHabits()
 void HabitManager::showStreak()
 {
     int choice;
+
     viewHabits();
 
     if (habits.getCount() == 0)
         return;
 
     cout << "Select Habit Number: ";
-    cin >> choice;
+    choice = getInput(1, habits.getCount());
 
     Habit* habit = habits.getAt(choice);
-    if (habit == NULL)
-    {
-        cout << "Invalid Habit Number." << endl;
-        return;
-    }
 
-    cout << "Current streak: " << recursiveStreak(habit->getStreak()) << endl;
+    cout << "Current streak: "
+         << recursiveStreak(habit->getStreak()) << endl;
 }
 
 HabitList& HabitManager::getHabits()
 {
     return habits;
+}
+
+
+bool HabitManager::webAddHabit(string name, string category, int type, int goal, int priority)
+{
+    if (name.empty() || category.empty() || (type != 1 && type != 2) || goal < 1 || priority < 1 || priority > 3)
+        return false;
+
+    Habit* habit;
+    if (type == 1)
+        habit = new DailyHabit(name, category, goal);
+    else
+        habit = new WeeklyHabit(name, category, goal);
+
+    habit->setPriority(priority);
+    habits.InsertAtEnd(habit);
+    redoStack.clear();
+    return true;
+}
+
+bool HabitManager::webEditHabit(int id, string name, string category, int type, int goal, int priority)
+{
+    Habit* oldHabit = habits.getAt(id);
+    if (!oldHabit || name.empty() || category.empty() || (type != 1 && type != 2) || goal < 1 || priority < 1 || priority > 3)
+        return false;
+
+    Habit* newHabit;
+    if (type == 1)
+        newHabit = new DailyHabit(name, category, goal);
+    else
+        newHabit = new WeeklyHabit(name, category, goal);
+
+    newHabit->setPriority(priority);
+    newHabit->setStreak(oldHabit->getStreak());
+    newHabit->setLongestStreak(oldHabit->getLongestStreak());
+    newHabit->setLastCompleted(oldHabit->getLastCompleted());
+    habits.ReplaceAt(id, newHabit);
+    undoStack.clear();
+    redoStack.clear();
+    return true;
+}
+
+bool HabitManager::webDeleteHabit(int id)
+{
+    if (!habits.DeleteAt(id))
+        return false;
+    undoStack.clear();
+    redoStack.clear();
+    return true;
+}
+
+string HabitManager::webCompleteHabit(int id)
+{
+    Habit* habit = habits.getAt(id);
+    if (!habit)
+        return "Habit not found.";
+
+    Action action;
+    action.name = habit->getName();
+    action.oldStreak = habit->getStreak();
+    action.oldLongest = habit->getLongestStreak();
+    action.oldTime = habit->getLastCompleted();
+
+    habit->complete();
+
+    if (habit->getLastCompleted() != action.oldTime)
+    {
+        action.newStreak = habit->getStreak();
+        action.newLongest = habit->getLongestStreak();
+        action.newTime = habit->getLastCompleted();
+        undoStack.push(action);
+        redoStack.clear();
+    }
+    else
+        return "This habit cannot be completed again yet.";
+
+    return "Habit completed successfully.";
+}
+
+string HabitManager::webUndo()
+{
+    Action action;
+    if (!undoStack.pop(action))
+        return "Nothing to undo.";
+
+    for (int i = 1; i <= habits.getCount(); i++)
+    {
+        Habit* habit = habits.getAt(i);
+        if (habit->getName() == action.name)
+        {
+            habit->setStreak(action.oldStreak);
+            habit->setLongestStreak(action.oldLongest);
+            habit->setLastCompleted(action.oldTime);
+            redoStack.push(action);
+            return "Last completion undone.";
+        }
+    }
+    return "Habit not found. Cannot undo.";
+}
+
+string HabitManager::webRedo()
+{
+    Action action;
+    if (!redoStack.pop(action))
+        return "Nothing to redo.";
+
+    for (int i = 1; i <= habits.getCount(); i++)
+    {
+        Habit* habit = habits.getAt(i);
+        if (habit->getName() == action.name)
+        {
+            habit->setStreak(action.newStreak);
+            habit->setLongestStreak(action.newLongest);
+            habit->setLastCompleted(action.newTime);
+            undoStack.push(action);
+            return "Last completion redone.";
+        }
+    }
+    return "Habit not found. Cannot redo.";
+}
+
+void HabitManager::webMakeQueue()
+{
+    dailyQueue.clear();
+    for (int i = 1; i <= habits.getCount(); i++)
+        dailyQueue.InsertQueue(habits.getAt(i)->getName());
+}
+
+string HabitManager::webNextQueue()
+{
+    string name;
+    if (!dailyQueue.removeQueue(name))
+        return "";
+    return name;
 }
